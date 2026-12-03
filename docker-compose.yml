@@ -6,7 +6,6 @@ services:
       - "3307:3306"
     environment:
       MYSQL_ROOT_PASSWORD: passpass
-      MYSQL_DATABASE: MOOVOPS
       MYSQL_USER: moov_worker
       MYSQL_PASSWORD: passpass
     volumes:
@@ -41,7 +40,6 @@ services:
       DB_PORT: 3306
       DB_USER: moov_worker
       DB_PASSWORD: passpass
-      DB_NAME: MOOVOPS
     command: ["node", "server.js"]
     depends_on:
       db:
@@ -71,9 +69,19 @@ services:
       MB_DB_TYPE: mysql
       MB_DB_CONNECTION_URI: "jdbc:mysql://db:3306/metabase?user=root&password=passpass&allowPublicKeyRetrieval=true&useSSL=false"
       JAVA_TIMEZONE: Europe/Paris
+      JAVA_TOOL_OPTIONS: "-Xmx1g -Xms512m"
     depends_on:
       db:
         condition: service_healthy
+
+  metabase-init:
+    build:
+      context: ./back
+      dockerfile: dockerfile
+    restart: on-failure
+    command: ["node", "setup-metabase.js"]
+    depends_on:
+      - metabase
 
 
 volumes:
