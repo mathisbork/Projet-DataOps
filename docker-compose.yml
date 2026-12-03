@@ -6,11 +6,17 @@ services:
       - "3307:3306"
     environment:
       MYSQL_ROOT_PASSWORD: passpass
+      MYSQL_DATABASE: MOOVOPS
       MYSQL_USER: moov_worker
       MYSQL_PASSWORD: passpass
     volumes:
       - db_data:/var/lib/mysql
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-ppasspass"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   phpmyadmin:
     image: phpmyadmin
@@ -30,7 +36,8 @@ services:
     ports:
       - "3000:3000"
     environment:
-      DB_HOST: db
+      SERVER_PORT: 3000
+      DB_URL: db
       DB_PORT: 3306
       DB_USER: moov_worker
       DB_PASSWORD: passpass
@@ -44,14 +51,26 @@ services:
     build:
       context: ./back
       dockerfile: dockerfile
-    restart: on-failure
+    restart: always
     environment:
-      DB_HOST: db
-      DB_PORT: 3306
-      DB_USER: moov_worker
-      DB_PASSWORD: passpass
-      DB_NAME: MOOVOPS
-    command: ["node", "etl.js"]
+      SERVER_URL: http://back
+      SERVER_PORT: 3000
+    command: ["tail", "-f", "/dev/null"]
+    depends_on:
+      db:
+        condition: service_healthy
+      back:
+        condition: service_started
+
+  metabase:
+    image: metabase/metabase:latest
+    restart: always
+    ports:
+      - "3001:3000"
+    environment:
+      MB_DB_TYPE: mysql
+      MB_DB_CONNECTION_URI: "jdbc:mysql://db:3306/metabase?user=root&password=passpass&allowPublicKeyRetrieval=true&useSSL=false"
+      JAVA_TIMEZONE: Europe/Paris
     depends_on:
       db:
         condition: service_healthy
