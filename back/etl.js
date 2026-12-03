@@ -1,6 +1,6 @@
-import axios from "axios";
-import "dotenv/config";
-import cron from "node-cron";
+require("dotenv").config();
+const cron = require("node-cron");
+const axios = require("axios");
 
 async function GetCityBikes() {
   try {
@@ -48,7 +48,9 @@ async function Main() {
   }
 }
 
-console.log(await Main());
+(async () => {
+  console.log(await Main());
+})();
 
 cron.schedule("*/10 * * * *", async () => {
   console.log(await Main());

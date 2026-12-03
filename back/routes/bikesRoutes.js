@@ -1,11 +1,37 @@
-import express from "express";
-import pool from "../db.js";
+const express = require("express");
+const pool = require("../db.js");
 
 const router = express.Router();
 
 router.post("/add", AddBikes);
+router.get("/get-nowhere-stations", GetNowhereStations);
+router.get("/get-crazy-temps", GetCrazyTemps);
 
-export default router;
+module.exports = router;
+
+async function GetNowhereStations(req, res) {
+  try {
+    const [result] = await pool.execute(
+      "SELECT COUNT(id) as count FROM MOOVOPS_CLEAN.STATIONS WHERE LONGITUDE = NULL OR LATITUDE = NULL",
+    );
+
+    return res.status(200).json({ count: result[0].count });
+  } catch (e) {
+    return res.status(404).json({ error: "err GetStations" + e });
+  }
+}
+
+async function GetCrazyTemps(req, res) {
+  try {
+    const [result] = await pool.execute(
+      "SELECT COUNT(id) as count FROM MOOVOPS_CLEAN.HISTORIQUE_DISPO WHERE temperatureActuelle < 20 || temperatureActuelle > 50",
+    );
+
+    return res.status(200).json({ count: result[0].count });
+  } catch (e) {
+    return res.status(404).json({ error: "err GetTemps" + e });
+  }
+}
 
 async function AddBikes(req, res) {
   const { brutBikes, brutMeteo } = req.body;

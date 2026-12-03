@@ -1,7 +1,7 @@
-import express from "express";
-import "dotenv/config";
-import meteoRoutes from "./routes/meteoRoutes.js";
-import bikesRoutes from "./routes/bikesRoutes.js";
+require("dotenv").config;
+const express = require("express");
+const meteoRoutes = require("./routes/meteoRoutes.js");
+const bikesRoutes = require("./routes/bikesRoutes.js");
 
 const app = express();
 app.use(express.json());

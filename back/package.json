@@ -3,18 +3,24 @@
   "version": "1.0.0",
   "description": "",
   "main": "server.js",
-  "type": "module",
   "scripts": {
     "start": "node server.js",
     "etl": "node etl.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "jest"
   },
   "keywords": [],
   "dependencies": {
     "axios": "^1.22.0",
     "dotenv": "^18.0.10",
+    "express": "^4.21.2",
     "mysql2": "^3.26.1",
     "node": "^26.14.0",
     "node-cron": "^4.6.0"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2"
+  },
+  "jest": {
+    "transform": {}
   }
 }
