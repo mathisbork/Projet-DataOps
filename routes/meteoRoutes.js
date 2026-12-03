@@ -17,7 +17,7 @@ async function AddMeteo(req, res) {
 
   try {
     await pool.execute(
-      "ON DUPLICATE KEY UPDATE MOOVOPS.MOOVOPS_RAW (content) VALUES (?)",
+      "INSERT IGNORE INTO MOOVOPS.MOOVOPS_RAW (content) VALUES (?)",
       [{ brutMeteo }],
     );
 
@@ -33,9 +33,11 @@ async function AddMeteo(req, res) {
     }
 
     await pool.execute(
-      "ON DUPLICATE KEY UPDATE MOOVOPS.MOOVOPS_CLEAN (name, latitude, longitude) VALUES (?, ?, ?)",
+      "INSERT IGNORE MOOVOPS.MOOVOPS_CLEAN (name, latitude, longitude) VALUES (?, ?, ?)",
+      //    ON DUPLICATE KEY UPDATE name = VALUES(name), latitude = VALUES(latitude), longitude = VALUES(longitude)
       [name, latitude, longitude],
     );
+
     return res
       .status(200)
       .json({ result: "Meteo added as a raw & clean data" });
