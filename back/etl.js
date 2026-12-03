@@ -35,16 +35,10 @@ async function Main() {
     // console.log(bikes);
     const brutMeteo = await GetOpenMeteo();
 
-    console.log(brutMeteo);
-
     const response = await axios.post(
       `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/api/meteo/add`,
       { brutMeteo: brutMeteo },
     );
-
-    console.log("ok");
-
-    console.log(response);
   } catch (e) {
     return e;
   }
