@@ -3,7 +3,6 @@ import pool from "../db.js";
 
 const router = express.Router();
 
-// router.get("/", GetMeteo);
 router.post("/add", AddMeteo);
 
 export default router;
@@ -17,7 +16,7 @@ async function AddMeteo(req, res) {
 
   try {
     await pool.execute(
-      "INSERT IGNORE INTO MOOVOPS.MOOVOPS_RAW (content) VALUES (?)",
+      "INSERT IGNORE INTO MOOVOPS_CLEAN.STATION (content) VALUES (?)",
       [{ brutMeteo }],
     );
 
@@ -33,8 +32,7 @@ async function AddMeteo(req, res) {
     }
 
     await pool.execute(
-      "INSERT IGNORE MOOVOPS.MOOVOPS_CLEAN (name, latitude, longitude) VALUES (?, ?, ?)",
-      //    ON DUPLICATE KEY UPDATE name = VALUES(name), latitude = VALUES(latitude), longitude = VALUES(longitude)
+      "INSERT IGNORE MOOVOPS_CLEAN.STATION (name, latitude, longitude) VALUES (?, ?, ?)",
       [name, latitude, longitude],
     );
 

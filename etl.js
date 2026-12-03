@@ -1,5 +1,6 @@
 import axios from "axios";
 import "dotenv/config";
+import cron from "node-cron";
 
 async function GetCityBikes() {
   try {
@@ -7,9 +8,9 @@ async function GetCityBikes() {
       "https://api.citybik.es/v2/networks/villo",
     );
 
-    const data = await response.data.network;
+    const data = await response.data.network.stations;
 
-    return data;
+    return data.slice(0, 50);
   } catch (e) {
     return "error GetCityBikes : " + e;
   }
@@ -31,17 +32,24 @@ async function GetOpenMeteo() {
 
 async function Main() {
   try {
-    const bikes = await GetCityBikes();
-    // console.log(bikes);
-    const brutMeteo = await GetOpenMeteo();
+    const [brutBikes, brutMeteo] = await Promise.all([
+      GetCityBikes(),
+      GetOpenMeteo(),
+    ]);
 
     const response = await axios.post(
-      `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/api/meteo/add`,
-      { brutMeteo: brutMeteo },
+      `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/api/bikes/add`,
+      { brutBikes: brutBikes, brutMeteo: brutMeteo },
     );
+
+    return response.data;
   } catch (e) {
-    return e;
+    return "error " + e;
   }
 }
 
-Main();
+console.log(await Main());
+
+cron.schedule("*/10 * * * *", async () => {
+  console.log(await Main());
+});
