@@ -21,6 +21,41 @@ services:
       - PMA_HOST=db
     depends_on:
       - db
+      
+  back:
+    build:
+      context: ./back
+      dockerfile: dockerfile
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: moov_worker
+      DB_PASSWORD: passpass
+      DB_NAME: MOOVOPS
+    command: ["node", "server.js"]
+    depends_on:
+      db:
+        condition: service_healthy
+  
+  etl:
+    build:
+      context: ./back
+      dockerfile: dockerfile
+    restart: on-failure
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: moov_worker
+      DB_PASSWORD: passpass
+      DB_NAME: MOOVOPS
+    command: ["node", "etl.js"]
+    depends_on:
+      db:
+        condition: service_healthy
+
 
 volumes:
   db_data:
