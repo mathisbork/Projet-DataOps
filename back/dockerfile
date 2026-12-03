@@ -1,15 +1,8 @@
 FROM node:18.16.0-alpine
-
 WORKDIR /usr/src/app
-
-# Installation des dépendances
 COPY package*.json ./
 RUN npm install
-
-# Copie du code (server.js, etl.js, db.js, routes/)
-COPY . .
-
+COPY *.js ./
+COPY routes ./routes
 EXPOSE 3000
-
-# Commande par défaut (le serveur API)
 CMD ["node", "server.js"]
