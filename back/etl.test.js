@@ -31,7 +31,7 @@ test(`Verif des temperatures`, async () => {
 test(`Verif de l'indempotence`, async () => {
   const [brutBikes, brutMeteo] = await Promise.all([
     await axios.get(
-      `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/api/ext/fetchaaaCityBikes`,
+      `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/api/ext/fetchCityBikes`,
     ),
     await axios.get(
       `${process.env.SERVER_URL}:${process.env.SERVER_PORT}/api/ext/fetchOpenMeteo`,
