@@ -1,4 +1,4 @@
-name: Node.js CI (Jest Tests)
+name: Jest tests
 
 on:
   push:
@@ -20,7 +20,11 @@ jobs:
         run: docker compose up -d --build
 
       - name: Delais pour tt start
-        run: sleep 5
+        run: sleep 10
+
+      - name: Install
+        run: npm ci
+        working-directory: ./back
 
       - name: Tests jest
         run: npm test
