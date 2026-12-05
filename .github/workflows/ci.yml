@@ -1,0 +1,35 @@
+name: Node.js CI (Jest Tests)
+
+on:
+  push:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [24.18.1]
+
+    steps:
+      - name: Recup du code
+        uses: actions/checkout@v4
+
+      - name: Config node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: "npm"
+          cache-dependency-path: back/package-lock.json
+
+      - name: Installation
+        run: npm install
+        working-directory: ./back
+
+      - name: Tests jest
+        run: npm test
+        working-directory: ./back
+        env:
+          SERVER_URL: http://localhost
+          SERVER_PORT: 3000
